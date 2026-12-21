@@ -1,0 +1,39 @@
+# cloudbuild-apply.yaml — Runs on merge to main (build + deploy)
+substitutions:
+  _IMAGE: "northamerica-northeast1-docker.pkg.dev/gcp-app-infra-dev/policing-dashboard/opsb-meeting-assistant"
+
+steps:
+  - id: "docker-build"
+    name: "gcr.io/cloud-builders/docker"
+    args: ["build", "-t", "${_IMAGE}:$SHORT_SHA", "-t", "${_IMAGE}:latest", "."]
+
+  - id: "docker-push"
+    name: "gcr.io/cloud-builders/docker"
+    args: ["push", "--all-tags", "${_IMAGE}"]
+    waitFor: ["docker-build"]
+
+  - id: "tf-init"
+    name: "hashicorp/terraform:1.5"
+    dir: "terraform"
+    entrypoint: "sh"
+    args: ["-c", "terraform init -no-color"]
+    waitFor: ["docker-push"]
+
+  - id: "tf-apply"
+    name: "hashicorp/terraform:1.5"
+    dir: "terraform"
+    entrypoint: "sh"
+    args:
+      - "-c"
+      - "terraform apply -auto-approve -no-color -input=false -var='image_tag=$SHORT_SHA'"
+    waitFor: ["tf-init"]
+
+# Default machine type keeps builds inside the Cloud Build free tier
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+images:
+  - "${_IMAGE}:$SHORT_SHA"
+  - "${_IMAGE}:latest"
+
+timeout: "1200s"

@@ -1,0 +1,15 @@
+.adk/
+data/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.env.*
+.git/
+.gitignore
+.venv/
+*.md
+terraform/
+tests/
+cloudbuild-*.yaml
+.dockerignore

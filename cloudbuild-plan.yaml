@@ -1,0 +1,33 @@
+# cloudbuild-plan.yaml — Runs on PR to main (validation only)
+steps:
+  - id: "py-compile"
+    name: "python:3.11-slim"
+    entrypoint: "sh"
+    args:
+      - "-c"
+      - "python -m compileall -q server.py config.py assistant ingestion"
+
+  - id: "tf-init"
+    name: "hashicorp/terraform:1.5"
+    dir: "terraform"
+    entrypoint: "sh"
+    args: ["-c", "terraform init -no-color"]
+
+  - id: "tf-validate"
+    name: "hashicorp/terraform:1.5"
+    dir: "terraform"
+    entrypoint: "sh"
+    args: ["-c", "terraform validate -no-color"]
+    waitFor: ["tf-init"]
+
+  - id: "tf-plan"
+    name: "hashicorp/terraform:1.5"
+    dir: "terraform"
+    entrypoint: "sh"
+    args: ["-c", "terraform plan -no-color -input=false"]
+    waitFor: ["tf-validate"]
+
+# Default machine type keeps builds inside the Cloud Build free tier
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: "600s"
