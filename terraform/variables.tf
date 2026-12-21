@@ -40,6 +40,12 @@ variable "start_year" {
   default     = 2025
 }
 
+variable "youtube_playlist_id" {
+  description = "Dedicated YouTube playlist ID for OPSB meetings"
+  type        = string
+  default     = "PLfItBIIh0Dr42yQ4F6PqlsEJeHmT_A4vR"
+}
+
 variable "chat_model" {
   description = "Gemini model used to answer questions"
   type        = string

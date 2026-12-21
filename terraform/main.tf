@@ -33,6 +33,7 @@ locals {
     GCP_REGION                = var.region
     BQ_DATASET                = local.dataset_id
     TRANSCRIPT_BUCKET         = local.transcript_bucket
+    YOUTUBE_PLAYLIST_ID       = var.youtube_playlist_id
     START_YEAR                = tostring(var.start_year)
     CHAT_MODEL                = var.chat_model
     TRANSCRIBE_MODEL          = var.transcribe_model

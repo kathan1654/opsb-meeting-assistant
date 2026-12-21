@@ -22,8 +22,9 @@ os.environ.setdefault("GOOGLE_CLOUD_PROJECT", PROJECT_ID)
 os.environ.setdefault("GOOGLE_CLOUD_LOCATION", REGION)
 
 # ─── Source restriction ──────────────────────────────────────────────────────
-# OPSB meetings are published on the City of Ottawa channel alongside other
-# committees; only videos whose title matches OPSB_TITLE_PATTERN are ingested.
+# When YOUTUBE_PLAYLIST_ID is set, ONLY videos from that playlist are ingested.
+# Otherwise, falls back to scanning YOUTUBE_CHANNEL_HANDLE with OPSB_TITLE_PATTERN.
+YOUTUBE_PLAYLIST_ID = os.getenv("YOUTUBE_PLAYLIST_ID", "PLfItBIIh0Dr42yQ4F6PqlsEJeHmT_A4vR")
 YOUTUBE_CHANNEL_HANDLE = os.getenv("YOUTUBE_CHANNEL_HANDLE", "ottcitycouncil")
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
 OPSB_TITLE_PATTERN = os.getenv(

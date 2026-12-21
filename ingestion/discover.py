@@ -63,11 +63,20 @@ def uploads_playlist_id(handle: str = config.YOUTUBE_CHANNEL_HANDLE) -> str:
     return items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
 
 
-def discover(start_year: int = config.START_YEAR) -> list[Video]:
-    """Return OPSB meeting videos published on/after Jan 1 of start_year, newest first."""
-    playlist = uploads_playlist_id()
+def discover(
+    start_year: int = config.START_YEAR,
+    playlist_id: str = config.YOUTUBE_PLAYLIST_ID,
+) -> list[Video]:
+    """Return OPSB meeting videos published on/after Jan 1 of start_year, newest first.
+
+    When playlist_id is set, reads exclusively from that playlist (the allow-list).
+    Otherwise scans the channel uploads playlist and filters by OPSB_TITLE_PATTERN.
+    """
+    use_explicit_playlist = bool(playlist_id)
+    playlist = playlist_id if use_explicit_playlist else uploads_playlist_id()
     cutoff = datetime(start_year, 1, 1, tzinfo=TORONTO)
     candidate_ids: list[str] = []
+    seen_ids: set[str] = set()
     page_token = None
     stale_pages = 0
 
@@ -82,19 +91,26 @@ def discover(start_year: int = config.START_YEAR) -> list[Video]:
         page_has_recent = False
         for item in data.get("items", []):
             sn = item["snippet"]
+            vid = item["contentDetails"].get("videoId")
+            if not vid or vid in seen_ids:
+                continue
             published = item["contentDetails"].get("videoPublishedAt") or sn.get("publishedAt")
             if not published:
                 continue
             if datetime.fromisoformat(published.replace("Z", "+00:00")) >= cutoff:
                 page_has_recent = True
-                if is_opsb_title(sn.get("title", "")):
-                    candidate_ids.append(item["contentDetails"]["videoId"])
-        # The uploads playlist is (almost) reverse-chronological; stop after two
-        # consecutive pages with nothing newer than the cutoff.
-        stale_pages = 0 if page_has_recent else stale_pages + 1
+                if use_explicit_playlist or is_opsb_title(sn.get("title", "")):
+                    seen_ids.add(vid)
+                    candidate_ids.append(vid)
         page_token = data.get("nextPageToken")
-        if not page_token or stale_pages >= 2:
+        if not page_token:
             break
+        if not use_explicit_playlist:
+            # The uploads playlist is (almost) reverse-chronological; stop after two
+            # consecutive pages with nothing newer than the cutoff.
+            stale_pages = 0 if page_has_recent else stale_pages + 1
+            if stale_pages >= 2:
+                break
 
     videos: list[Video] = []
     for i in range(0, len(candidate_ids), 50):

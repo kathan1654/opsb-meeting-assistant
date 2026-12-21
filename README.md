@@ -6,7 +6,7 @@ An agentic Q&A application for public meetings of the **Ottawa Police Services B
 - **Frontend**: Vanilla HTML/CSS/JS with a light, high-contrast civic theme, year filter (`All years / 2026 / 2025`), and meeting scope selector.
 - **Backend**: FastAPI + WebSocket (`server.py`) wrapping a Google ADK agent (`assistant/agent.py`) on `gemini-2.5-flash`.
 - **Grounding**: The agent has no web tools; it can only call `search_meetings`, `list_meetings`, and `read_transcript_window` against BigQuery (`opsb_meetings`). A post-generation gate in `server.py` strips unverified links/citations and enforces refusal when no transcript sources support an answer.
-- **Ingestion**: `ingestion/run_ingest.py` discovers OPSB videos via the YouTube Data API v3, transcribes them in 45-minute segments using `gemini-2.5-flash-lite`, caches raw transcripts in GCS, chunks and embeds with `text-embedding-005`, and loads them into BigQuery.
+- **Ingestion**: `ingestion/run_ingest.py` discovers OPSB videos from the dedicated YouTube playlist (`PLfItBIIh0Dr42yQ4F6PqlsEJeHmT_A4vR`, 2025+) via the YouTube Data API v3, transcribes them in 45-minute segments using `gemini-2.5-flash-lite`, caches raw transcripts in GCS, chunks and embeds with `text-embedding-005`, and loads them into BigQuery.
 - **Data residency**: Everything runs in `northamerica-northeast1` (Montreal, Canada).
 - **Infra & CI/CD**: Terraform (`terraform/`) + Cloud Build (`cloudbuild-plan.yaml`, `cloudbuild-apply.yaml`) deploying to Cloud Run (service + nightly ingestion job via Cloud Scheduler).
 
